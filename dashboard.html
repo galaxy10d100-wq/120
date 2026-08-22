@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم كودك</title>
+  {% include "_base_style.html" %}
+  <style>
+    header{
+      background:var(--surface); border-bottom:1px solid var(--line);
+      padding:14px 20px; display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-size:17px; font-weight:900;}
+    .wrap{max-width:1100px; margin:0 auto; padding:20px 16px 60px;}
+
+    .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px;}
+    @media(max-width:700px){ .stats{grid-template-columns:repeat(2,1fr);} }
+    .stat-card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px;}
+    .stat-card b{display:block; font-size:24px; color:var(--primary);}
+    .stat-card span{font-size:13px; color:var(--ink-soft);}
+
+    .filters{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+    .filters a{
+      padding:7px 16px; border-radius:999px; border:1px solid var(--line); font-size:13px;
+      text-decoration:none; color:var(--ink-soft); background:var(--surface);
+    }
+    .filters a.active{background:var(--primary); color:#fff; border-color:var(--primary);}
+
+    table{width:100%; border-collapse:collapse; background:var(--surface); border-radius:12px; overflow:hidden; border:1px solid var(--line);}
+    th, td{padding:12px 14px; text-align:right; font-size:13.5px; border-bottom:1px solid var(--line);}
+    th{background:#FAFAF6; color:var(--ink-soft); font-weight:700;}
+    tr:last-child td{border-bottom:none;}
+
+    .badge{padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700;}
+    .badge-new{background:#FDECEA; color:#B3261E;}
+    .badge-contacted{background:#FFF4E5; color:#B26A00;}
+    .badge-completed{background:#E6F4EA; color:#1E7B34;}
+    .badge-cancelled{background:#EEE; color:#777;}
+
+    .type-pill{padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:700;}
+    .type-customer{background:var(--primary-soft); color:var(--primary-dark);}
+    .type-merchant{background:#FDEEE6; color:var(--accent-dark);}
+
+    select{padding:5px 8px; border-radius:6px; border:1px solid var(--line); font-family:inherit; font-size:12.5px;}
+    .empty{text-align:center; padding:50px 20px; color:var(--ink-soft);}
+    .table-scroll{overflow-x:auto;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo-mark">ك</span> لوحة تحكم كودك</div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <span style="font-size:13.5px; color:var(--ink-soft);">مرحبًا، {{ admin_username }}</span>
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">تسجيل الخروج</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat-card"><b>{{ stats.total or 0 }}</b><span>إجمالي الطلبات</span></div>
+      <div class="stat-card"><b>{{ stats.new_count or 0 }}</b><span>طلبات جديدة</span></div>
+      <div class="stat-card"><b>{{ stats.contacted_count or 0 }}</b><span>تم التواصل</span></div>
+      <div class="stat-card"><b>{{ stats.completed_count or 0 }}</b><span>مكتملة</span></div>
+    </div>
+
+    <div class="filters">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if not status_filter and not type_filter }}">الكل</a>
+      <a href="{{ url_for('dashboard', status='new') }}" class="{{ 'active' if status_filter=='new' }}">جديدة</a>
+      <a href="{{ url_for('dashboard', status='contacted') }}" class="{{ 'active' if status_filter=='contacted' }}">تم التواصل</a>
+      <a href="{{ url_for('dashboard', status='completed') }}" class="{{ 'active' if status_filter=='completed' }}">مكتملة</a>
+      <a href="{{ url_for('dashboard', type='customer') }}" class="{{ 'active' if type_filter=='customer' }}">عملاء فقط</a>
+      <a href="{{ url_for('dashboard', type='merchant') }}" class="{{ 'active' if type_filter=='merchant' }}">تجار فقط</a>
+    </div>
+
+    <div class="table-scroll">
+      {% if requests %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>النوع</th><th>الاسم</th><th>الهاتف</th><th>المدينة</th>
+            <th>الفئة</th><th>التفاصيل</th><th>الحالة</th><th>تاريخ الطلب</th><th>تحديث</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in requests %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td><span class="type-pill type-{{ r.request_type }}">{{ 'عميل' if r.request_type=='customer' else 'تاجر' }}</span></td>
+            <td>{{ r.name }}</td>
+            <td dir="ltr" style="text-align:right;">{{ r.phone }}</td>
+            <td>{{ r.city }}</td>
+            <td>{{ r.category or '—' }}</td>
+            <td>{{ r.details or '—' }}</td>
+            <td><span class="badge badge-{{ r.status }}">
+              {{ {'new':'جديد','contacted':'تم التواصل','completed':'مكتمل','cancelled':'ملغي'}[r.status] }}
+            </span></td>
+            <td>{{ r.created_at[:16].replace('T',' ') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('update_status', req_id=r.id) }}">
+                <select name="status" onchange="this.form.submit()">
+                  <option value="new" {{ 'selected' if r.status=='new' }}>جديد</option>
+                  <option value="contacted" {{ 'selected' if r.status=='contacted' }}>تم التواصل</option>
+                  <option value="completed" {{ 'selected' if r.status=='completed' }}>مكتمل</option>
+                  <option value="cancelled" {{ 'selected' if r.status=='cancelled' }}>ملغي</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">لا توجد طلبات مطابقة بعد.</div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

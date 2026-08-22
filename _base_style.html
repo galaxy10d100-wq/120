@@ -1,0 +1,25 @@
+<style>
+  :root{
+    --primary:#0E6B5C; --primary-dark:#0A4F44; --primary-soft:#E6F0EE;
+    --accent:#E8622A; --accent-dark:#C24E1E;
+    --bg:#F6F4EE; --surface:#FFFFFF; --ink:#1C2321; --ink-soft:#5B6864; --line:#E4E1D8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+    background:var(--bg); color:var(--ink); margin:0; direction:rtl; line-height:1.6;
+  }
+  .logo-mark{
+    width:34px; height:34px; border-radius:9px;
+    background:linear-gradient(155deg, var(--primary) 0%, var(--primary-dark) 100%);
+    display:inline-flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:16px; vertical-align:middle;
+  }
+  .btn{
+    display:inline-block; padding:10px 20px; border-radius:10px; border:none;
+    font-size:14px; font-weight:700; cursor:pointer; text-decoration:none;
+  }
+  .btn-primary{background:var(--primary); color:#fff;}
+  .btn-ghost{background:var(--surface); color:var(--ink); border:1px solid var(--line);}
+  .btn-sm{padding:6px 12px; font-size:12.5px; border-radius:8px;}
+</style>

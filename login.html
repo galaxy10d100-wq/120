@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — لوحة تحكم كودك</title>
+  {% include "_base_style.html" %}
+  <style>
+    .login-wrap{
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    }
+    .login-box{
+      background:var(--surface); border:1px solid var(--line); border-radius:16px;
+      padding:36px 30px; width:100%; max-width:380px; box-shadow:0 10px 30px -12px rgba(0,0,0,.1);
+    }
+    .login-brand{display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:24px; font-size:20px; font-weight:900;}
+    label{display:block; font-size:13.5px; font-weight:700; margin-bottom:6px; color:var(--ink-soft);}
+    input{
+      width:100%; padding:11px 14px; border:1px solid var(--line); border-radius:10px;
+      font-size:14.5px; margin-bottom:16px; font-family:inherit;
+    }
+    input:focus{outline:2px solid var(--primary); border-color:var(--primary);}
+    .error-msg{background:#FDECEA; color:#B3261E; padding:10px 14px; border-radius:8px; font-size:13.5px; margin-bottom:16px;}
+    .login-box .btn{width:100%; padding:12px; font-size:15px;}
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-brand"><span class="logo-mark">ك</span> لوحة تحكم كودك</div>
+
+      {% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
+
+      <form method="POST">
+        <label>اسم المستخدم</label>
+        <input type="text" name="username" required autofocus>
+        <label>كلمة المرور</label>
+        <input type="password" name="password" required>
+        <button type="submit" class="btn btn-primary">دخول</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
